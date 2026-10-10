@@ -1,0 +1,25 @@
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.semgrep/
+# Virtual environments
+venv/
+.venv/
+# Never commit credentials, certificates or captures taken from a real device
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.tfvars
+credentials*
+secrets*
+bootstrap.xml
+running-config.xml
+**/tests/recordings/lab/
