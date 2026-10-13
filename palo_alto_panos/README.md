@@ -75,6 +75,8 @@ print(result.to_dict())                          # the object of A.7
 | `from_zones`, `to_zones` | `["any"]` | Zones of the rule |
 | `log_setting` | none | An existing log forwarding profile |
 | `commit_admin` | the `username` with `user_password` | Administrator named in the partial commit. Required with `api_key`; with `user_password` it must equal `username`. With an API key the module proves once per process that the key belongs to it (V1.21) before its first commit, and commits nothing when the proof fails |
+| `blocked_commit_policy` | `undo_and_retry` | What to do when another administrator's uncommitted changes block the partial commit: `undo_and_retry`, `keep_staged` or `full_commit_with_consent` (see "Failure handling") |
+| `blocked_commit_consent` | `false` | Must be `true` for `full_commit_with_consent` to send a full commit |
 | anything else | | `VALIDATION`, `tls_min_version` included (OD-TLS) |
 
 ## Request sequence of each method
@@ -96,7 +98,7 @@ REST paths are `/restapi/<rest_version>/...` with `location=vsys&vsys=<vsys>`. X
 | `activate` | V1.21 proof read (API key, once); REST list; partial commit and job; REST list and node read, and every managed rule is checked in force (OD-ACTIVATE) |
 | `close` | none; keys held for that firewall are forgotten |
 
-The commit is always `type=commit&action=partial&cmd=<commit><partial><admin><member>NAME</member></admin></partial></commit>`. The module contains no function that builds a full or forced commit, and none that sets, removes or reads a lock.
+The commit is `type=commit&action=partial&cmd=<commit><partial><admin><member>NAME</member></admin></partial></commit>`. The one exception is the full commit (`type=commit&cmd=<commit></commit>`), sent only under `blocked_commit_policy: full_commit_with_consent` with `blocked_commit_consent: true` after the partial commit was refused with code 13 (see below). The module contains no function that builds a forced commit, and none that sets, removes or reads a lock.
 
 `rule_id` of a block rule is its name; of a provider block, the deny rule's name (OD-PROVIDER-ID).
 
@@ -108,6 +110,8 @@ The commit is always `type=commit&action=partial&cmd=<commit><partial><admin><me
 - A commit that succeeded and whose read-back did not complete is `state: in_force_unproven`, `retryable: true`, nothing undone (D2).
 - A commit job that failed is `ACTIVATION_FAILED` and the call's staged changes are undone; `activate()` leaves the batch staged and names it (OD-BATCH).
 - What the undo cannot finish within the deadline is named in `error_detail` and `created_objects` (OD-UNDO-BUDGET).
+
+**Blocked by another administrator.** PAN-OS 11.1.15 refuses the module's partial commit (XML code 13, measured 2026-10-11) while another administrator has uncommitted changes in the same rulebase. The module returns `BLOCKED_BY_OTHER_ADMIN`, `retryable: true`, with the administrators and rule names the device listed in `error_detail`, and follows `vendor_options.blocked_commit_policy` (decided 2026-10-12): `undo_and_retry` (the default) takes the call's change back and sends no further commit (`state: failed`); `keep_staged` leaves it in the candidate (`state: staged`) for the next call with `activate: true`; `full_commit_with_consent` sends one full commit only when `blocked_commit_consent` is `true`; the consent covers every pending change on the device, and the result then names in `committed_for_others` the administrators the device listed in its refusal, with `may_include_unlisted: true` because changes the device did not list are committed too (without the consent it behaves as `undo_and_retry`; the full commit is also withheld when the device's list is empty or a line of it cannot be read). `apply_block_rule`, `apply_provider_block` and `activate()` read the policy; the removals always take their change back. The platform's part (retry record, notification) is in `docs/integration-notes.md`, section 9.
 
 ## Limits
 
@@ -142,7 +146,7 @@ The default run deselects the `lab` marker (and the retired `integration` marker
 The one command, from this folder:
 
 ```
-PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FILE=<file with the narrow key> PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> pytest -m lab -W error -p no:cacheprovider tests/acceptance
+PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FILE=<file with the narrow key> PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> PANOS_LAB_REFUSING_URL=https://<management address>:8443 pytest -m lab -W error -p no:cacheprovider tests/acceptance
 ```
 
 | Variable | Default | Meaning |
@@ -151,6 +155,7 @@ PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FIL
 | `PANOS_LAB_CA_FILE` | required | PEM of the CA that signed its certificate |
 | `PANOS_LAB_KEY_FILE` | required | File with the API key of the narrow role (`ep-fw-api`) |
 | `PANOS_LAB_WIDE_KEY_FILE` | required | File with the API key of the wide role (`ep-fw-api-wide`), the "second administrator" |
+| `PANOS_LAB_REFUSING_URL` | required | https URL of a port the firewall refuses, such as `https://<management address>:8443`; P12 expects `UNREACHABLE` only, retryable, within the deadline |
 | `PANOS_LAB_ADMIN` | `ep-firewall-svc` | Account of the narrow key |
 | `PANOS_LAB_WIDE_ADMIN` | `ep-firewall-svc-wide` | Account of the wide key |
 | `PANOS_LAB_REST_VERSION` | `v11.1` | |
@@ -162,12 +167,11 @@ PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FIL
 | `PANOS_LAB_FQDN` | `blocked.acceptance.example` | Test FQDN destination |
 | `PANOS_LAB_DEADLINE_SECONDS` | `120` | Deadline of the adapter under test |
 | `PANOS_LAB_JOB_SECONDS` | `600` | Longest wait for a commit of the suite itself |
-| `PANOS_LAB_REFUSING_URL` | `https://<host>:1` | A URL whose port refuses connections (P12) |
 | `PANOS_LAB_RECORD_DIR` | `tests/recordings/lab` | Recordings go to `<run id>/` inside |
 
 A missing required variable fails every lab test with the list of what is missing; nothing is skipped. Around the whole session the suite exports the running configuration before the first test and after the clean-up, compares the parts outside the run, writes `export-before.sanitized.xml`, `export-after.sanitized.xml` and `export-outside-run.diff` (every hash, key and password value replaced by REMOVED) into the run's folder, and searches every recorded file and log line for both keys in every A.8 spelling.
 
-**Out of reach of this suite**, for want of inputs the lab does not give it: P1's traffic proof (no workload: P10 and scenario 1 use the firewall's `test security-policy-match` instead), and of P11 the renewal of an expired key (no password), the role minus one privilege (no third account) and `close()` against a device (it sends nothing; the replay tests cover it). **No person may use the wide account during a run:** the suite commits that account's pending changes (`second_commit`), so a person's work under it would be committed too. Keys are read only from the files, never printed, logged or put in a URL. Every object the suite makes is named `EP-ACCEPT-<run id>-...` and the context's `managed_prefix` is that run prefix; the session clean-up deletes everything with that prefix from the candidate and the running configuration and commits as the module's account, even after a failure, and touches nothing else. The scenarios: health check; add a block; the same request again; a moved, a narrowed, a re-addressed, a one-application and a disabled copy (CONFLICT); remove; staged then activate (D4); list; config lock and commit lock (LOCKED); FQDN destination; missing zone (V1.13); P4, P5 (a shared object; an object of a rule outside the managed prefix; a missing vsys), P6, P7, P8 (another administrator's uncommitted change stays uncommitted), P9 (fault on every attempt), P10 (policy match of three sources), P11, P12 (every A.8 spelling of both keys in log lines, results and recordings), P13 (whole-configuration comparison outside the prefix), P14 (read-back refused); and the V1.21 probe.
+**Out of reach of this suite**, for want of inputs the lab does not give it: P1's traffic proof (no workload: P10 and scenario 1 use the firewall's `test security-policy-match` instead), and of P11 the renewal of an expired key (no password), the role minus one privilege (no third account) and `close()` against a device (it sends nothing; the replay tests cover it). **No person may use the wide account during a run:** the suite commits that account's pending changes (`second_commit`), so a person's work under it would be committed too. Keys are read only from the files, never printed, logged or put in a URL. Every object the suite makes is named `EP-ACCEPT-<run id>-...` and the context's `managed_prefix` is that run prefix; the session clean-up deletes everything with that prefix from the candidate and the running configuration and commits as the module's account, even after a failure, and touches nothing else. The scenarios: health check; add a block; the same request again; a moved, a narrowed, a re-addressed, a one-application and a disabled copy (CONFLICT); remove; staged then activate (D4); list; config lock and commit lock (LOCKED); FQDN destination; missing zone (V1.13); P4, P5 (a shared object; an object of a rule outside the managed prefix; a missing vsys), P6, P7, P8 (another administrator's uncommitted change blocks the partial commit: the default `undo_and_retry`, and `keep_staged`), P9 (fault on every attempt), P10 (policy match of three sources), P11, P12 (every A.8 spelling of both keys in log lines, results and recordings), P13 (whole-configuration comparison outside the prefix), P14 (read-back refused); and the V1.21 probe.
 
 ## Building the lab
 

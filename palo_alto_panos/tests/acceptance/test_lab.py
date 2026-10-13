@@ -9,6 +9,7 @@ every test FAILS with the list of missing variables. Run it from
     PANOS_LAB_CA_FILE=<lab CA PEM> \\
     PANOS_LAB_KEY_FILE=<file with the narrow key> \\
     PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> \\
+    PANOS_LAB_REFUSING_URL=https://<management address>:8443 \\
     pytest -m lab -W error -p no:cacheprovider tests/acceptance
 
 Required variables (no default):
@@ -20,6 +21,8 @@ Required variables (no default):
     PANOS_LAB_WIDE_KEY_FILE  file holding the API key of the wide role
                              (`ep-fw-api-wide`), used as "a second
                              administrator": locks, moves, edits, commits
+    PANOS_LAB_REFUSING_URL   https URL of a port the firewall refuses
+                             (P12), such as https://<management address>:8443
 
 Optional variables (default):
 
@@ -35,7 +38,6 @@ Optional variables (default):
     PANOS_LAB_FQDN              blocked.acceptance.example
     PANOS_LAB_DEADLINE_SECONDS  120                   the adapter's deadline
     PANOS_LAB_JOB_SECONDS       600                   the suite's job wait
-    PANOS_LAB_REFUSING_URL      https://<host of PANOS_LAB_URL>:1 (P12)
     PANOS_LAB_RECORD_DIR        tests/recordings/lab
 
 The keys are read only from their files (one trailing line break removed),
@@ -65,7 +67,7 @@ pytestmark = pytest.mark.lab
 
 
 def test_lab_variables_are_set() -> None:
-    """The four required variables; a missing one fails here by name."""
+    """The five required variables; a missing one fails here by name."""
     try:
         settings_from_environment(os.environ, run_id="check")
     except BenchError as error:
@@ -174,9 +176,14 @@ def test_p5_missing_vsys_is_never_absent(bench: Bench) -> None:
     scenarios.p5_missing_vsys_is_never_absent(bench)
 
 
-def test_p8_another_administrators_change_stays_staged(bench: Bench) -> None:
-    """P8 (C10): the second administrator's uncommitted change."""
-    scenarios.p8_another_administrators_change_stays_staged(bench)
+def test_p8_blocked_by_another_administrator(bench: Bench) -> None:
+    """P8: blocked by the second administrator; undo_and_retry (default)."""
+    scenarios.p8_blocked_by_another_administrator(bench)
+
+
+def test_p8_blocked_keep_staged(bench: Bench) -> None:
+    """P8: blocked by the second administrator; keep_staged, then enforced."""
+    scenarios.p8_blocked_keep_staged(bench)
 
 
 def test_p6_deleted_by_hand(bench: Bench) -> None:
@@ -205,13 +212,15 @@ def test_p11_authentication(bench: Bench) -> None:
 
 
 def test_p12_transport(bench: Bench) -> None:
-    """P12 (finding 10): TLS with another CA; UNREACHABLE within the deadline.
+    """P12 (finding 10): TLS with another CA; a closed port within the deadline.
 
     The wrong bundle is a public test CA that did not sign the lab's
-    certificate. The refusing URL is the lab's host on a closed port; if a
-    security group drops instead of refusing, the answer is TIMEOUT and
-    PANOS_LAB_REFUSING_URL must name an address that refuses. Then every
-    debug line of a full apply and remove is checked for both keys.
+    certificate. PANOS_LAB_REFUSING_URL (required) names a port the
+    firewall refuses; the answer must be UNREACHABLE and no other class,
+    retryable, within the deadline (decision on round-3 finding C1: no
+    TIMEOUT is accepted). The class and the time observed are recorded in
+    `notes.json` (`p12_closed_port`). Then every debug line of a full apply
+    and remove is checked for both keys.
     """
     settings = bench.settings
     wrong = bench.adapter.health_check(bench.context(ca_pem=LOADABLE_CA_PEM))
@@ -221,10 +230,17 @@ def test_p12_transport(bench: Bench) -> None:
     started = time.monotonic()
     nowhere = quick.health_check(bench.context(mgmt_url=settings.refusing_url))
     elapsed = time.monotonic() - started
+    bench.note(
+        "p12_closed_port",
+        {
+            "error_class": nowhere.error_class,
+            "elapsed_seconds": round(elapsed, 2),
+        },
+    )
     scenarios.expect(
         nowhere, succeeded=False, error_class="UNREACHABLE", retryable=True
     )
-    assert elapsed <= budget, f"UNREACHABLE after {elapsed:.2f} s"
+    assert elapsed <= budget, f"{nowhere.error_class} after {elapsed:.2f} s"
     scenarios.p12_no_key_in_debug_lines(bench)
 
 
