@@ -78,7 +78,7 @@ The result fields are those of A.7. On this vendor:
 A REST deployment deploys every pending change of a device. The Management
 Center does not refuse; the module refuses to deploy changes that are not
 its own, and returns `ACTIVATION_BLOCKED` (the Cisco equivalent of
-`BLOCKED_BY_OTHER_ADMIN`, `docs/sow-findings.md` F1) with the users named in
+`BLOCKED_BY_OTHER_ADMIN`, contract finding F1) with the users named in
 `error_detail`. A pending change whose user the answer does not name counts
 as another user's.
 

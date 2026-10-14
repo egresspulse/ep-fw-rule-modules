@@ -127,7 +127,7 @@ the target devices.
   `full_commit_with_consent` with `blocked_commit_consent: true` deploys and
   names the users in `committed_for_others` with `may_include_unlisted`.
 - `deploy_all`: deploys whatever is pending; accepted only with the consent
-  of OD-COMMIT-BLOCKED (`docs/sow-findings.md` F2).
+  of OD-COMMIT-BLOCKED (contract finding F2).
 - `stage_only`: never deploys. `activate: true` and `activate()` are
   `VALIDATION`; `verify_status` reports `enforced` once someone's
   deployment has brought the devices up to date.

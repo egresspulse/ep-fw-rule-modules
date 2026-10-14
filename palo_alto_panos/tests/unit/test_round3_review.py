@@ -1,4 +1,4 @@
-"""Regression tests of the round-3 review (reviews/round-3-review.md).
+"""Regression tests of the round-3 review of this module.
 
 Each test names the finding it closes. Every one failed on the code of
 4ae1386 and passes with the fixes of the review.

@@ -10,8 +10,8 @@ suite proves it when it runs with an account that holds exactly this role.
 
 - One local user for the module, used by the module alone: the vendor
   states that an account used by the web interface and the API at the same
-  time is logged out without warning (Part 2, 2.3; `docs/sow-findings.md`
-  F31). Nobody signs in to the web interface with it.
+  time is logged out without warning (Part 2, 2.3;
+  contract finding F31). Nobody signs in to the web interface with it.
 - Authentication: the user and password in the module's context
   (`credentials.kind = user_password`, the only kind of Part 2).
 - Domain: the domain that holds the access control policy; the module uses
@@ -51,4 +51,4 @@ A request the role does not allow is answered HTTP 403, which the module
 returns as `PERMISSION_DENIED`, not retryable (`classify.py`; unit test
 `test_health.py::test_a_refused_read_is_permission_denied`). The lab proof,
 a run with one permission removed, is not in the lab suite (it needs a
-second account; `docs/sow-findings.md` F29) and stays open.
+second account; contract finding F29) and stays open.

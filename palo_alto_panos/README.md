@@ -21,7 +21,7 @@ Runtime imports: the Python standard library only. Python 3.14.
 | `src/palo_alto_panos/redact.py` | The one redaction function |
 | `tests/unit`, `tests/replay`, `tests/acceptance` | The test levels (below) |
 | `docs/integration-notes.md` | The contract for the Client's platform: results, states, the retry record, notification hooks |
-| `docs/admin-role.md`, `docs/verification-report.md`, `docs/sow-findings.md` | Role, verification items, builder notes |
+| `docs/admin-role.md`, `docs/verification-report.md` | Role, verification items |
 
 ## Use
 
@@ -175,4 +175,4 @@ A missing required variable fails every lab test with the list of what is missin
 
 ## Building the lab
 
-The lab of 2026-10-09 (VM-Series, PAN-OS 11.1.15) holds what the suite needs: the narrow role and account, the wide role and account, the zones `trust` and `untrust`, the rule `lab-allow-outbound`, a TLS 1.3 SSL/TLS service profile and a certificate signed by the lab CA. See `docs/admin-role.md` and `device-facts/palo-alto-lab-2026-10-09/`. Section 1.7 of the statement of work also asks for the newest 12.x.
+The lab of 2026-10-09 (VM-Series, PAN-OS 11.1.15) holds what the suite needs: the narrow role and account, the wide role and account, the zones `trust` and `untrust`, the rule `lab-allow-outbound`, a TLS 1.3 SSL/TLS service profile and a certificate signed by the lab CA. See `docs/admin-role.md`. Section 1.7 of the statement of work also asks for the newest 12.x.

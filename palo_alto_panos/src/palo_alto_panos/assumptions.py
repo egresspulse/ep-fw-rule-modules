@@ -5,7 +5,7 @@ Each block below carries a verification item of the statement of work
 none, and one of three marks:
 
 * VERIFIED: seen on the lab firewall (VM-Series, PAN-OS 11.1.15) on
-  2026-10-09, as recorded in `device-facts/palo-alto-lab-2026-10-09/` and the
+  2026-10-09, as recorded in the device facts of that day and the
   fact sheet version 2. Verified on 11.1.15 only; 11.2 and 12.1 are open.
 * CONTRADICTED: the pilot assumed something the device showed to be wrong;
   the block says what replaced it.
@@ -350,7 +350,7 @@ RULE_FIELDS_ANY_WHEN_ABSENT = (
 # rulebase node succeeds and lists the rule names.
 # NOT VERIFIED (assumed): its answer holds a `rules` element under `result`
 # whose `entry` children are the rules in force, in rulebase order (the order
-# of evaluation; see docs/sow-findings.md for why the module takes the order
+# of evaluation; the contract findings say why the module takes the order
 # from here). An answer of success without a `rules` element proves nothing
 # and is VENDOR_ERROR. What the node answers when the rulebase holds no rule,
 # and whether "No such node" on it means a missing virtual system or an empty
@@ -388,7 +388,7 @@ JOB_TYPES_COMMIT = ("Commit",)
 # rule, so how its answer gives the order was not observed. The module does
 # not send it. For the rules in force it takes the order of the `entry`
 # children of the rulebase node (V1.16), which the module reads anyway for
-# the proof of absence and the health check (docs/sow-findings.md).
+# the proof of absence and the health check (see the contract findings).
 # NOT VERIFIED (assumed): the REST list of security rules returns the
 # candidate rules in rulebase order; the module reads the order of a staged
 # rule from it.

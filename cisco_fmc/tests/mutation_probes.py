@@ -4,7 +4,7 @@ A.9 says a test is evidence only when it fails if the behavior it names is
 absent, and that the Client may check any test by disabling that behavior.
 These twelve probes do that for the behaviors a quiet regression would most
 likely remove. They are adapted from the mutation proofs of the Palo Alto
-module (reviews/round-2-report.md, rounds 1 and 2: fourteen mutants, of
+module (its round-2 review, rounds 1 and 2: fourteen mutants, of
 which eleven have a Management Center counterpart) plus one probe for the
 Cisco-specific core, the pending changes of other users.
 

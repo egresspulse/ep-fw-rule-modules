@@ -4,8 +4,8 @@ Status of each verification item of Part 2 (section 2.6, V2.1 to V2.11) and
 of every other vendor value the module assumes. The values live in
 `src/cisco_fmc/assumptions.py`, one block per item, with the same marks:
 
-- **DOCUMENTED**: the vendor's documentation states it (source in
-  `sow/vendor-facts-cisco-management-center.md`); not yet seen on a device.
+- **DOCUMENTED**: the vendor's documentation states it (source named in
+  the vendor fact sheet); not yet seen on a device.
 - **NOT VERIFIED**: the fact sheet marks it so or names no source; a best
   guess with its reason.
 
@@ -57,7 +57,7 @@ Where the probes come from: this module was asked to adapt "the 12
 mutation probes of palo_alto_panos/docs/verification-report.md". That file
 holds no list of mutation probes, in any version of its history. The
 nearest source is the mutation proofs of the Palo Alto module in
-`reviews/round-2-report.md` (round 1: five mutants; round 2: nine). Eleven
+its round-2 review (round 1: five mutants; round 2: nine). Eleven
 of those fourteen have a Management Center counterpart (M1 to M11 below;
 the three without one are two further deadline sites that this module
 folds into the read-back, and the nested XML entry). The twelfth probe (M12)
