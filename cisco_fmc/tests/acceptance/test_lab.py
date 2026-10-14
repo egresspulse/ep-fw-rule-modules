@@ -5,7 +5,7 @@ Marked `lab` and deselected by default. Run from `cisco_fmc/` with
     pytest -m lab -W error -p no:cacheprovider tests/acceptance
 
 and the variables FMC_LAB_URL, FMC_LAB_CA_FILE, FMC_LAB_USER_FILE and
-FMC_LAB_PASSWORD_FILE (see docs/README.md). A missing variable fails every
+FMC_LAB_PASSWORD_FILE (see README.md). A missing variable fails every
 test; nothing here skips. Every name made is `EP-ACCEPT-<run id>-...`; the
 session fixture removes all of it through the module.
 

@@ -315,7 +315,7 @@ def settings_from_context(ctx: Context) -> Settings:
         raise ValidationFailure("vendor_options.blocked_commit_consent must be a bool")
     if deploy == DEPLOY_ALL and not (policy == BLOCKED_FULL_COMMIT and consent):
         # Part A, OD-COMMIT-BLOCKED: no activation that includes another
-        # user's changes without the consent field (sow-findings F2).
+        # user's changes without the consent field (contract finding F2).
         raise ValidationFailure(
             "vendor_options.deploy_policy deploy_all needs blocked_commit_policy "
             "full_commit_with_consent and blocked_commit_consent true"
@@ -749,7 +749,7 @@ def _common(
         raise ValidationFailure("activate must be true or false")
     if activate and settings.deploy_policy == DEPLOY_STAGE_ONLY:
         # A.2.5 forbids success with `staged` when activate is true, and
-        # stage_only never deploys (sow-findings F3).
+        # stage_only never deploys (contract finding F3).
         raise ValidationFailure(
             "activate true cannot be met under vendor_options.deploy_policy stage_only"
         )

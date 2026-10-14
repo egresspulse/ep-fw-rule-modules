@@ -2,8 +2,8 @@
 
 One page. The contract is Part A of the version 2 statement of work; the
 vendor part is Part 2 (Cisco) at version 1 with the Part 1 carry-over
-(`sow/version-2-carry-over-parts-2-to-4.md`). Where the two clash, Part A wins
-and `docs/sow-findings.md` records the clash. Every vendor value the
+(the version 2 carry-over for Parts 2 to 4). Where the two clash, Part A wins
+and the contract findings record the clash. Every vendor value the
 vendor's documentation does not settle is in `src/cisco_fmc/assumptions.py`.
 
 ## Object model

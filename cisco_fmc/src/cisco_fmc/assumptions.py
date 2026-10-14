@@ -5,7 +5,7 @@ work (section 2.6, V2.1 to V2.11), or UNNUMBERED when Part 2 names none, and
 one of two marks:
 
 * DOCUMENTED: the vendor's documentation states it, with the source named in
-  `sow/vendor-facts-cisco-management-center.md` (the fact sheet). Not seen on
+  the vendor fact sheet. Not seen on
   a Management Center by this module yet.
 * NOT VERIFIED (assumed): the fact sheet marks it NOT VERIFIED, or names no
   source; a best guess with its reason. The acceptance suite
