@@ -84,8 +84,8 @@ REQUIRED_VARIABLES = (
     ("PANOS_LAB_KEY_FILE", "file holding the API key of the narrow role"),
     ("PANOS_LAB_WIDE_KEY_FILE", "file holding the API key of the wide role"),
     (
-        "PANOS_LAB_REFUSING_URL",
-        "https URL of a port the firewall refuses, such as "
+        "PANOS_LAB_DROPPED_URL",
+        "https URL of a port that never answers (dropped), such as "
         "https://<management address>:8443 (P12)",
     ),
 )
@@ -184,7 +184,7 @@ def settings_from_environment(
         deadline_seconds=deadline,
         job_seconds=job_seconds,
         run_id=run_id or new_run_id(),
-        refusing_url=environ["PANOS_LAB_REFUSING_URL"],
+        dropped_url=environ["PANOS_LAB_DROPPED_URL"],
     )
 
 
@@ -209,7 +209,7 @@ class BenchSettings:
     deadline_seconds: float
     job_seconds: float
     run_id: str
-    refusing_url: str = ""
+    dropped_url: str = ""
 
     @property
     def prefix(self) -> str:

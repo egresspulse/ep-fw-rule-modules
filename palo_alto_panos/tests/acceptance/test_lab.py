@@ -9,7 +9,7 @@ every test FAILS with the list of missing variables. Run it from
     PANOS_LAB_CA_FILE=<lab CA PEM> \\
     PANOS_LAB_KEY_FILE=<file with the narrow key> \\
     PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> \\
-    PANOS_LAB_REFUSING_URL=https://<management address>:8443 \\
+    PANOS_LAB_DROPPED_URL=https://<management address>:8443 \\
     pytest -m lab -W error -p no:cacheprovider tests/acceptance
 
 Required variables (no default):
@@ -21,7 +21,7 @@ Required variables (no default):
     PANOS_LAB_WIDE_KEY_FILE  file holding the API key of the wide role
                              (`ep-fw-api-wide`), used as "a second
                              administrator": locks, moves, edits, commits
-    PANOS_LAB_REFUSING_URL   https URL of a port the firewall refuses
+    PANOS_LAB_DROPPED_URL    https URL of a port that never answers
                              (P12), such as https://<management address>:8443
 
 Optional variables (default):
@@ -212,15 +212,23 @@ def test_p11_authentication(bench: Bench) -> None:
 
 
 def test_p12_transport(bench: Bench) -> None:
-    """P12 (finding 10): TLS with another CA; a closed port within the deadline.
+    """P12 (finding 10): TLS with another CA; a dropped port within the deadline.
 
     The wrong bundle is a public test CA that did not sign the lab's
-    certificate. PANOS_LAB_REFUSING_URL (required) names a port the
-    firewall refuses; the answer must be UNREACHABLE and no other class,
-    retryable, within the deadline (decision on round-3 finding C1: no
-    TIMEOUT is accepted). The class and the time observed are recorded in
-    `notes.json` (`p12_closed_port`). Then every debug line of a full apply
-    and remove is checked for both keys.
+    certificate. PANOS_LAB_DROPPED_URL (required) names a port that never
+    answers; the answer must be TIMEOUT and no other class, retryable,
+    within the deadline. Measured on PAN-OS 11.1.15 (2026-10-13): no
+    interface of the firewall refuses a connection - the management plane
+    drops a port without a listener even where the address filter admits
+    it, and the dataplane discards connections to its own interfaces
+    without a management profile (counter flow_host_service_deny) - so the
+    refused case (UNREACHABLE) cannot be produced by the device and is
+    proven offline instead (tests/unit/test_transport.py: a refused
+    connection is UNREACHABLE; tests/unit/test_classify.py). Owner
+    decision 2026-10-13 on round-3 finding C1: expect TIMEOUT for the
+    dropped port. The class and the time observed are recorded in
+    `notes.json` (`p12_dropped_port`). Then every debug line of a full
+    apply and remove is checked for both keys.
     """
     settings = bench.settings
     wrong = bench.adapter.health_check(bench.context(ca_pem=LOADABLE_CA_PEM))
@@ -228,18 +236,16 @@ def test_p12_transport(bench: Bench) -> None:
     budget = 10.0
     quick = bench.new_adapter(deadline_seconds=budget)
     started = time.monotonic()
-    nowhere = quick.health_check(bench.context(mgmt_url=settings.refusing_url))
+    nowhere = quick.health_check(bench.context(mgmt_url=settings.dropped_url))
     elapsed = time.monotonic() - started
     bench.note(
-        "p12_closed_port",
+        "p12_dropped_port",
         {
             "error_class": nowhere.error_class,
             "elapsed_seconds": round(elapsed, 2),
         },
     )
-    scenarios.expect(
-        nowhere, succeeded=False, error_class="UNREACHABLE", retryable=True
-    )
+    scenarios.expect(nowhere, succeeded=False, error_class="TIMEOUT", retryable=True)
     assert elapsed <= budget, f"{nowhere.error_class} after {elapsed:.2f} s"
     scenarios.p12_no_key_in_debug_lines(bench)
 

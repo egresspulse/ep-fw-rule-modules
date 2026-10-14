@@ -418,13 +418,13 @@ def test_settings_fail_clearly_without_the_five_variables() -> None:
         "PANOS_LAB_CA_FILE",
         "PANOS_LAB_KEY_FILE",
         "PANOS_LAB_WIDE_KEY_FILE",
-        "PANOS_LAB_REFUSING_URL",
+        "PANOS_LAB_DROPPED_URL",
     ):
         assert name in message
     assert "PANOS_LAB_URL " not in message
 
 
-def test_settings_require_the_refusing_url(tmp_path: Path) -> None:
+def test_settings_require_the_dropped_url(tmp_path: Path) -> None:
     """Round-3 C1: no default port for P12; the session fails, naming it."""
     (tmp_path / "ca.pem").write_text(FAKE_CA_PEM, encoding="ascii")
     (tmp_path / "key").write_text("KEY", encoding="ascii")
@@ -437,8 +437,8 @@ def test_settings_require_the_refusing_url(tmp_path: Path) -> None:
     with pytest.raises(BenchError) as raised:
         settings_from_environment(environ)
     assert str(raised.value) == (
-        "the lab acceptance suite needs these variables: PANOS_LAB_REFUSING_URL"
-        " (https URL of a port the firewall refuses, such as"
+        "the lab acceptance suite needs these variables: PANOS_LAB_DROPPED_URL"
+        " (https URL of a port that never answers (dropped), such as"
         " https://<management address>:8443 (P12))"
     )
 
@@ -453,7 +453,7 @@ def test_settings_read_keys_from_files_only(tmp_path: Path) -> None:
         "PANOS_LAB_CA_FILE": str(tmp_path / "ca.pem"),
         "PANOS_LAB_KEY_FILE": str(tmp_path / "narrow"),
         "PANOS_LAB_WIDE_KEY_FILE": str(tmp_path / "wide"),
-        "PANOS_LAB_REFUSING_URL": "https://fw.lab.example:8443",
+        "PANOS_LAB_DROPPED_URL": "https://fw.lab.example:8443",
     }
     settings = settings_from_environment(environ, run_id=RUN_ID)
     assert (settings.key, settings.wide_key) == ("NARROW-KEY", "WIDE-KEY\n")
@@ -467,7 +467,7 @@ def test_settings_read_keys_from_files_only(tmp_path: Path) -> None:
         "vsys1",
         "lab-allow-outbound",
     )
-    assert settings.refusing_url == "https://fw.lab.example:8443"
+    assert settings.dropped_url == "https://fw.lab.example:8443"
     assert "NARROW-KEY" not in repr(settings) and "WIDE-KEY" not in repr(settings)
     assert strip_one_newline("k\r\n") == "k"
 
