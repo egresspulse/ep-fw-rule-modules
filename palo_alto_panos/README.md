@@ -146,7 +146,7 @@ The default run deselects the `lab` marker (and the retired `integration` marker
 The one command, from this folder:
 
 ```
-PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FILE=<file with the narrow key> PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> PANOS_LAB_REFUSING_URL=https://<management address>:8443 pytest -m lab -W error -p no:cacheprovider tests/acceptance
+PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FILE=<file with the narrow key> PANOS_LAB_WIDE_KEY_FILE=<file with the wide key> PANOS_LAB_DROPPED_URL=https://<management address>:8443 pytest -m lab -W error -p no:cacheprovider tests/acceptance
 ```
 
 | Variable | Default | Meaning |
@@ -155,7 +155,7 @@ PANOS_LAB_URL=https://<address> PANOS_LAB_CA_FILE=<lab CA PEM> PANOS_LAB_KEY_FIL
 | `PANOS_LAB_CA_FILE` | required | PEM of the CA that signed its certificate |
 | `PANOS_LAB_KEY_FILE` | required | File with the API key of the narrow role (`ep-fw-api`) |
 | `PANOS_LAB_WIDE_KEY_FILE` | required | File with the API key of the wide role (`ep-fw-api-wide`), the "second administrator" |
-| `PANOS_LAB_REFUSING_URL` | required | https URL of a port the firewall refuses, such as `https://<management address>:8443`; P12 expects `UNREACHABLE` only, retryable, within the deadline |
+| `PANOS_LAB_DROPPED_URL` | required | https URL of a port that never answers, such as `https://<management address>:8443` (PAN-OS 11.1.15 drops a port without a listener and refuses on no interface, measured 2026-10-13); P12 expects `TIMEOUT` only, retryable, within the deadline; the refused case (`UNREACHABLE`) is proven offline |
 | `PANOS_LAB_ADMIN` | `ep-firewall-svc` | Account of the narrow key |
 | `PANOS_LAB_WIDE_ADMIN` | `ep-firewall-svc-wide` | Account of the wide key |
 | `PANOS_LAB_REST_VERSION` | `v11.1` | |
