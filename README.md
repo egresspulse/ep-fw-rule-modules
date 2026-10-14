@@ -10,7 +10,7 @@ run time, so it can be read, tested and adopted on its own.
 
 | Directory | Vendor and product | State | Latest tag |
 |---|---|---|---|
-| [`palo_alto_panos/`](palo_alto_panos/README.md) | Palo Alto Networks PAN-OS firewalls (XML and REST API) | Release candidate. On a VM-Series lab firewall running PAN-OS 11.1.15, 32 of 33 acceptance tests passed (2026-10-13); the remaining test was re-specified for a device fact (P12: the firewall drops, never refuses, a connection to a closed port) and runs again before the release tag | `v0.3.0-rc1` |
+| [`palo_alto_panos/`](palo_alto_panos/README.md) | Palo Alto Networks PAN-OS firewalls (XML and REST API) | Released. All 33 lab acceptance tests passed on a VM-Series firewall running PAN-OS 11.1.15 (2026-10-13; runs listed in the tag message); 11.2 and 12.1 not yet tested | `palo_alto_panos-v0.3.0` |
 | [`cisco_fmc/`](cisco_fmc/README.md) | Cisco Secure Firewall Management Center, managing Threat Defense devices (REST API) | Release candidate. Unit and replay tests only; not yet run against a Management Center | `v0.4.0-rc1` |
 | planned | Fortinet FortiGate (FortiOS REST API) | Planned | - |
 | planned | Check Point (Security Management Server, Management API) | Planned | - |
